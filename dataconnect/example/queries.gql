@@ -1,0 +1,33 @@
+mutation CreateUser($displayName: String!, $email: String, $photoUrl: String) @auth(level: USER) {
+  user_insert(data: {displayName: $displayName, email: $email, photoUrl: $photoUrl, createdAt_expr: "request.time"})
+}
+
+query GetUser($id: UUID!) @auth(level: USER) {
+  user(id: $id) {
+    id
+    displayName
+    email
+    photoUrl
+    createdAt
+  }
+}
+
+mutation CreateNote($authorId: UUID!, $content: String!, $isPublic: Boolean!, $title: String!) @auth(level: USER) {
+  note_insert(data: {authorId: $authorId, content: $content, isPublic: $isPublic, title: $title, createdAt_expr: "request.time", updatedAt_expr: "request.time"})
+}
+
+query ListPublicNotes @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  notes(where: {isPublic: {eq: true}}) {
+    id
+    author {
+      id
+      displayName
+      email
+      photoUrl
+    }
+    content
+    createdAt
+    title
+    updatedAt
+  }
+}
